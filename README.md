@@ -59,7 +59,7 @@ GuardRail-RL treats agent safety as a **sequential decision problem** and learns
 
 ## Demo
 
-> Add a screenshot or GIF of the dashboard here.
+[demoLink](https://lovable.dev/preview/RcmrdxkZWSubO5GVcdKEmUcRexKE63Fx)
 
 ```
 docs/demo.gif
