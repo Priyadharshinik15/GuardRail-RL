@@ -73,6 +73,20 @@ LLM agents read files, browse the web, send email, query databases and run code.
 
 ## Architecture
 
+![GuardRail-RL system architecture](docs/architecture.png)
+
+### End-to-end flow
+
+| Step | What happens |
+|---|---|
+| 1 | The user (or an agent) interacts with the system through the React frontend |
+| 2 | The request goes through the security pipeline: injection detector, taint tracker, sensitivity detector, risk engine, policy orchestrator |
+| 3 | The RL models (standard PPO and constrained PPO) predict the safe action |
+| 4 | The approval workflow handles escalated actions that need a human decision |
+| 5 | Agents, trajectories, tool calls, decisions and approvals are stored in SQLite and shown in the dashboard |
+
+### Detailed decision flow
+
 ```mermaid
 flowchart TD
     A[LLM agent / tool request] --> B[FastAPI backend]
