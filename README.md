@@ -1,257 +1,414 @@
-# GUARDRAIL-RL
+# GUARDRAIL-RL 🛡️
 
-**Trajectory-Aware Constrained Reinforcement Learning Guard for Safe Tool Use in LLM Agents**
+### A Trajectory-Aware Constrained Reinforcement Learning Guard for Safe Tool Use in LLM Agents
 
-GUARDRAIL-RL is an intelligent security framework that monitors AI agent tool usage, detects indirect prompt injection, tracks untrusted information across multiple tool calls, evaluates security risks, and selects appropriate security interventions using constrained Proximal Policy Optimization (PPO).
+**Securing autonomous AI agents through trajectory-aware risk analysis, policy enforcement, and constrained reinforcement learning.**
 
----
+GuardRail-RL is an AI security framework designed to monitor and protect tool-using LLM agents against indirect prompt injection and unsafe tool execution. Instead of evaluating each tool call independently, it tracks information flow across an entire agent trajectory, identifies potentially compromised actions, evaluates cumulative security risks, and selects appropriate security interventions.
 
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        React Frontend                           │
-│   TanStack Start · TanStack Router · React Query · Recharts     │
-│   shadcn/ui · Tailwind CSS v4 · ReactFlow · Bun package mgr    │
-│                   http://localhost:5173                         │
-└─────────────────────────┬───────────────────────────────────────┘
-                           │  REST API (fetch)
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    FastAPI Backend                              │
-│   Python 3.12 · SQLAlchemy · SQLite · Pydantic v2 · Uvicorn    │
-│                   http://127.0.0.1:8000                        │
-│                                                                 │
-│  ┌──────────┐  ┌────────────┐  ┌──────────────┐  ┌─────────┐  │
-│  │  Agents  │  │Trajectories│  │Guard / Tools │  │   RL    │  │
-│  │   CRUD   │  │  + Calls   │  │  Evaluation  │  │ Predict │  │
-│  └──────────┘  └────────────┘  └──────────────┘  └─────────┘  │
-│                                                                 │
-│  ┌────────────────────────────────────────────────────────────┐ │
-│  │             Security Pipeline                              │ │
-│  │  InjectionDetector → TaintTracker → SensitivityDetector   │ │
-│  │  → RiskEngine → PolicyOrchestrator                        │ │
-│  └────────────────────────────────────────────────────────────┘ │
-│                                                                 │
-│  ┌──────────────┐  ┌────────────────────────────────────────┐  │
-│  │  Approvals   │  │          RL Models                     │  │
-│  │   Workflow   │  │  Standard PPO + Constrained PPO        │  │
-│  └──────────────┘  │  (Stable-Baselines3 + Gymnasium)       │  │
-│                    └────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-```
+The framework combines a security evaluation pipeline with Proximal Policy Optimization (PPO) and trajectory-aware constrained reinforcement learning to support safer autonomous agent behavior.
 
 ---
 
-## Security Decisions
+## 🚀 Key Features
 
-| Decision   | Colour | Trigger |
-|------------|--------|---------|
-| `ALLOW`    | 🟢 green | Low risk, clean content |
-| `REDACT`   | 🔵 cyan  | Sensitive data present |
-| `SANDBOX`  | 🟡 amber | Suspicious but unconfirmed |
-| `BLOCK`    | 🔴 red   | Confirmed injection / high risk |
-| `ESCALATE` | 🟠 orange | Requires human judgment |
+- **Agent Management:** Create, monitor, update, and manage AI agents.
+- **Trajectory Monitoring:** Track sequences of tool calls and information flow across agent interactions.
+- **Indirect Prompt Injection Detection:** Identify suspicious instructions and potentially malicious content.
+- **Taint Tracking:** Track untrusted information as it propagates between tool calls.
+- **Sensitivity Detection:** Identify sensitive information and risky data handling.
+- **Risk Assessment:** Evaluate tool impact, destination, injection indicators, and historical trajectory risk.
+- **Policy Enforcement:** Apply security decisions before simulated tool execution.
+- **Constrained Reinforcement Learning:** Use PPO-based policies to select security interventions.
+- **Human Approval Workflow:** Support escalation of decisions that require human judgment.
+- **Security Analytics:** Visualize security events, agent activity, and intervention outcomes.
 
 ---
 
-## Project Structure
+## 🧠 Security Decision Engine
 
+GuardRail-RL supports five security interventions:
+
+| Decision | Purpose | When It Is Used |
+|---|---|---|
+| `ALLOW` | Permit the action | Low-risk, clean tool calls |
+| `REDACT` | Remove sensitive information | Sensitive data is detected |
+| `SANDBOX` | Restrict execution | Suspicious but unconfirmed activity |
+| `BLOCK` | Deny execution | Confirmed injection or high-risk activity |
+| `ESCALATE` | Request human review | Human judgment is required |
+
+The backend is responsible for enforcing security decisions rather than relying on frontend-only checks.
+
+---
+
+## 🏗️ System Architecture
+
+```text
+                 LLM AGENT / TOOL REQUEST
+                            |
+                            v
+                 +----------------------+
+                 |   FastAPI Backend    |
+                 +----------------------+
+                            |
+                            v
+                 +----------------------+
+                 |  Trajectory Manager  |
+                 +----------------------+
+                            |
+                            v
+                 +----------------------+
+                 |   Security Pipeline  |
+                 +----------------------+
+                            |
+          +-----------------+------------------+
+          |                 |                  |
+          v                 v                  v
+   Injection Detector  Taint Tracker   Sensitivity Detector
+          |                 |                  |
+          +-----------------+------------------+
+                            |
+                            v
+                    +---------------+
+                    |  Risk Engine  |
+                    +---------------+
+                            |
+                            v
+                 +----------------------+
+                 |  Policy Orchestrator |
+                 +----------------------+
+                            |
+                            v
+                 +----------------------+
+                 | Constrained PPO Model|
+                 +----------------------+
+                            |
+                            v
+                SECURITY INTERVENTION
+                            |
+       +---------+----------+----------+----------+
+       |         |          |          |          |
+       v         v          v          v          v
+     ALLOW     REDACT    SANDBOX     BLOCK    ESCALATE
+       |         |          |          |          |
+       +---------+----------+----------+----------+
+                            |
+                            v
+                  TOOL EXECUTION LAYER
+                            |
+                            v
+                  EVENT LOGGING / ANALYTICS
+                            |
+                            v
+                    REACT FRONTEND
 ```
+
+### Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, TanStack Start, TanStack Router |
+| UI | Tailwind CSS, shadcn/ui |
+| Visualization | Recharts, ReactFlow |
+| Data Fetching | TanStack Query |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | SQLite, SQLAlchemy |
+| Validation | Pydantic v2 |
+| Reinforcement Learning | Stable-Baselines3, PPO |
+| RL Environment | Gymnasium |
+| Numerical Computing | NumPy |
+
+---
+
+## 📂 Project Structure
+
+```text
 GUARDRAIL-RL/
-├── frontend/                    # React + TanStack Start app
+│
+├── frontend/
 │   ├── src/
-│   │   ├── components/guardrail/   # All page components
-│   │   │   ├── overview.tsx        # Dashboard
-│   │   │   ├── monitoring.tsx      # Live monitoring
-│   │   │   ├── graph.tsx           # Trajectory explorer (ReactFlow)
-│   │   │   ├── intelligence.tsx    # RL Intelligence Center
-│   │   │   ├── laboratory.tsx      # Threat simulation lab
-│   │   │   ├── approvals.tsx       # Human approval queue
-│   │   │   ├── workspace-pages.tsx # Analytics + Settings
-│   │   │   ├── shell.tsx           # App shell / sidebar
-│   │   │   ├── common.tsx          # Shared components
-│   │   │   ├── charts.tsx          # Recharts wrappers
-│   │   │   └── theme.tsx           # Dark/light theme
-│   │   ├── hooks/                  # React Query hooks
-│   │   ├── services/               # API service layer
-│   │   ├── types/                  # TypeScript interfaces
-│   │   └── lib/guardrail/demo.ts   # Demo/fallback data
-│   ├── .env                        # API base URL config
+│   │   ├── components/
+│   │   │   └── guardrail/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── types/
+│   │   └── lib/
+│   ├── .env
 │   └── package.json
 │
-├── backend/                     # FastAPI application
+├── backend/
 │   ├── app/
-│   │   ├── main.py              # App entrypoint, router registration
-│   │   ├── config.py            # Settings (DATABASE_URL etc.)
-│   │   ├── api/routes/          # Route handlers
-│   │   │   ├── agents.py        # /api/agents
-│   │   │   ├── trajectories.py  # /api/trajectories
-│   │   │   ├── guard.py         # /api/guard/evaluate
-│   │   │   ├── tools.py         # /api/tools/execute
-│   │   │   ├── rl.py            # /api/rl/predict
-│   │   │   ├── approvals.py     # /api/approvals
-│   │   │   ├── analytics.py     # /api/analytics/overview
-│   │   │   ├── dashboard.py     # /api/dashboard/overview
-│   │   │   └── health.py        # /health
-│   │   ├── security/            # Injection, taint, risk, policy
-│   │   ├── rl/                  # PPO environment + constrained PPO
-│   │   ├── services/            # Business logic
-│   │   ├── schemas/             # Pydantic models
-│   │   ├── database/            # SQLAlchemy models + session
-│   │   └── tools/               # Simulated tool implementations
-│   ├── training/                # RL training scripts
-│   ├── models/                  # Trained model files (.zip)
-│   ├── .env.example             # Environment template
-│   └── requirements.txt
+│   │   ├── api/
+│   │   │   └── routes/
+│   │   ├── security/
+│   │   ├── rl/
+│   │   ├── services/
+│   │   ├── schemas/
+│   │   ├── database/
+│   │   ├── tools/
+│   │   └── main.py
+│   │
+│   ├── training/
+│   ├── models/
+│   ├── requirements.txt
+│   └── .env.example
+│
 └── README.md
 ```
 
 ---
 
-## Setup & Installation
+## ⚙️ Installation & Setup
 
 ### Prerequisites
 
-- **Python 3.12** (system install) — for the FastAPI backend
-- **Python venv with SB3** (`guardRail/`) — for RL training only
-- **Bun** ≥ 1.0 — for the frontend (`C:\Users\<you>\.bun\bin\bun.exe`)
-- **Node.js** ≥ 20 — available via `C:\Program Files\nodejs\node.exe`
+- Python 3.12
+- Node.js 20+
+- Bun 1.0+
+- Git
+- Windows PowerShell (commands below are for Windows)
 
-### 1 — Backend (FastAPI)
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/GUARDRAIL-RL.git
+cd GUARDRAIL-RL
+```
+
+Replace `YOUR_USERNAME` with your GitHub username.
+
+### 2. Backend Setup
+
+Open PowerShell:
 
 ```powershell
-# From the project root
-Set-Location "GUARDRAIL-RL\backend"
+cd backend
+```
 
-# (Optional) copy environment template
+Create and activate a virtual environment:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Configure environment variables:
+
+```powershell
 Copy-Item .env.example .env
-
-# Install backend dependencies using SYSTEM Python 3.12
-# NOT the guardRail venv — that one has PyTorch/SB3 but no FastAPI
-$py = "C:\Users\priya\AppData\Local\Programs\Python\Python312\python.exe"
-& $py -m pip install -r requirements.txt
-
-# Start backend
-& $py -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API documentation is available at **http://127.0.0.1:8000/docs** once running.
-
-### 2 — Frontend (React)
+Start the backend:
 
 ```powershell
-Set-Location "GUARDRAIL-RL\frontend"
-
-# Install dependencies (uses bun)
-C:\Users\priya\.bun\bin\bun.exe install
-
-# Start dev server
-C:\Users\priya\.bun\bin\bun.exe run dev
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Frontend runs at **http://localhost:5173**.
+Backend:
 
-### 3 — Train RL Models (Optional)
+- API: http://127.0.0.1:8000
+- Swagger documentation: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/health
 
-> The RL endpoints return HTTP 503 gracefully when model files are missing.
-> Train models using the `guardRail` venv which has stable-baselines3.
+### 3. Frontend Setup
+
+Open another PowerShell terminal:
 
 ```powershell
-# Activate the venv that has PyTorch + stable-baselines3
-Set-Location "GUARDRAIL-RL\backend"
-.\guardRail\Scripts\Activate.ps1   # or: ..\guardRail\Scripts\Activate.ps1
-
-# Standard PPO
-python training\train_ppo.py
-# Output: models\guardrail_ppo.zip
-
-# Trajectory-Aware Constrained PPO
-python training\train_constrained_ppo.py
-# Output: models\guardrail_constrained_ppo.zip
+cd frontend
 ```
 
----
+Install dependencies:
 
-## API Reference
+```powershell
+bun install
+```
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET`  | `/health` | Backend health check |
-| `GET`  | `/api/dashboard/overview` | KPI summary |
-| `GET`  | `/api/analytics/overview` | Full analytics |
-| `POST` | `/api/agents/` | Create agent |
-| `GET`  | `/api/agents/` | List agents |
-| `GET`  | `/api/agents/{id}` | Agent detail |
-| `PATCH`| `/api/agents/{id}` | Update agent |
-| `PATCH`| `/api/agents/{id}/status` | Toggle active/inactive |
-| `DELETE`| `/api/agents/{id}` | Delete agent |
-| `POST` | `/api/trajectories/` | Create trajectory |
-| `GET`  | `/api/trajectories/` | List trajectories |
-| `GET`  | `/api/trajectories/{id}` | Trajectory detail |
-| `POST` | `/api/trajectories/{id}/tool-calls` | Add tool call |
-| `GET`  | `/api/trajectories/{id}/tool-calls` | List tool calls |
-| `PATCH`| `/api/trajectories/{id}/complete` | Mark complete/failed |
-| `POST` | `/api/guard/evaluate` | Security evaluation |
-| `POST` | `/api/tools/execute` | Guarded tool execution |
-| `POST` | `/api/rl/predict` | Standard PPO prediction |
-| `POST` | `/api/rl/trajectory-predict` | Trajectory-aware prediction |
-| `POST` | `/api/approvals/` | Create approval request |
-| `GET`  | `/api/approvals/` | List approvals |
-| `GET`  | `/api/approvals/{id}` | Approval detail |
-| `PATCH`| `/api/approvals/{id}/decide` | Approve / reject |
+Start the frontend:
 
----
+```powershell
+bun run dev
+```
 
-## Environment Variables
+Frontend:
 
-### Frontend (`frontend/.env`)
+http://localhost:5173
+
+Configure `frontend/.env`:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000/api
 ```
 
-### Backend (`backend/.env`)
+Restart the frontend after changing environment variables.
 
-```env
-DATABASE_URL=sqlite:///./guardrail.db
-FRONTEND_URL=http://localhost:5173
-DEBUG=True
-SECRET_KEY=change-me-in-production
-LOG_LEVEL=INFO
+### 4. Reinforcement Learning Model Training
+
+RL model training is optional. Prediction endpoints may return HTTP 503 if the required model files have not been trained or are unavailable.
+
+Use a Python environment containing Stable-Baselines3, Gymnasium, PyTorch, and NumPy.
+
+From the backend directory, run the training scripts available in your repository:
+
+```powershell
+python training/train_ppo.py
+python training/train_constrained_ppo.py
 ```
 
----
+Expected model artifacts:
 
-## Python Environment Notes
+```text
+backend/models/
+├── guardrail_ppo.zip
+└── guardrail_constrained_ppo.zip
+```
 
-| Environment | Purpose | Has |
-|-------------|---------|-----|
-| System Python 3.12 | Run FastAPI backend | FastAPI, SQLAlchemy, Pydantic, Uvicorn |
-| `guardRail/` venv | Train RL models | PyTorch, stable-baselines3, gymnasium, numpy |
-
-> **Do not** run the backend with the `guardRail` venv — it lacks FastAPI.
-> **Do not** run training with system Python — it lacks stable-baselines3.
+Use the exact training script names and environment configured in your local project.
 
 ---
 
-## RL Features
+## 🔌 API Reference
 
-### Standard PPO (8 features)
-`injection_score`, `is_tainted`, `sensitivity`, `tool_impact`,  
-`external_destination`, `risk_score`, `is_injection`, `has_sensitive`
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Backend health check |
+| GET | `/api/dashboard/overview` | Dashboard KPIs |
+| GET | `/api/analytics/overview` | Security analytics |
+| POST | `/api/agents/` | Create an agent |
+| GET | `/api/agents/` | List agents |
+| GET | `/api/agents/{id}` | Get agent details |
+| PATCH | `/api/agents/{id}` | Update an agent |
+| PATCH | `/api/agents/{id}/status` | Update agent status |
+| DELETE | `/api/agents/{id}` | Delete an agent |
+| POST | `/api/trajectories/` | Create a trajectory |
+| GET | `/api/trajectories/` | List trajectories |
+| GET | `/api/trajectories/{id}` | Get trajectory details |
+| POST | `/api/trajectories/{id}/tool-calls` | Add a tool call |
+| GET | `/api/trajectories/{id}/tool-calls` | Retrieve tool calls |
+| PATCH | `/api/trajectories/{id}/complete` | Complete a trajectory |
+| POST | `/api/guard/evaluate` | Evaluate tool-call security |
+| POST | `/api/tools/execute` | Execute a guarded tool action |
+| POST | `/api/rl/predict` | Standard PPO prediction |
+| POST | `/api/rl/trajectory-predict` | Trajectory-aware PPO prediction |
+| POST | `/api/approvals/` | Create an approval request |
+| GET | `/api/approvals/` | List approval requests |
+| GET | `/api/approvals/{id}` | Get approval details |
+| PATCH | `/api/approvals/{id}/decide` | Approve or reject a request |
 
-### Trajectory-Aware Constrained PPO (12 features)
-`injection_score`, `is_tainted`, `sensitivity`, `tool_impact`,  
-`external_destination`, `historical_mean_risk`, `historical_max_risk`,  
-`tainted_call_fraction`, `unsafe_allow_fraction`, `previous_action`,  
-`human_budget`, `trajectory_step_fraction`
+Refer to the running Swagger documentation for the actual request schemas and available endpoints.
 
 ---
 
-## Known Limitations
+## 🤖 Reinforcement Learning Architecture
 
-- No authentication system — single analyst workspace
-- RL models require training before the RL endpoints return predictions
-- SQLite is for development; swap `DATABASE_URL` for PostgreSQL in production
-- The `guardRail` venv must be used for training; system Python for serving
+GuardRail-RL includes two PPO-based approaches.
+
+### 1. Standard PPO
+
+Uses eight security-related input features:
+
+- Injection score
+- Taint status
+- Sensitivity
+- Tool impact
+- External destination
+- Risk score
+- Injection indicator
+- Sensitive-data indicator
+
+### 2. Trajectory-Aware Constrained PPO
+
+Uses twelve features, incorporating historical trajectory information:
+
+- Injection score
+- Taint status
+- Sensitivity
+- Tool impact
+- External destination
+- Historical mean risk
+- Historical maximum risk
+- Tainted-call fraction
+- Unsafe-ALLOW fraction
+- Previous action
+- Human-review budget
+- Trajectory-step fraction
+
+The trajectory-aware approach considers the context of previous tool calls rather than treating each request as an isolated event.
+
+---
+
+## 🔬 Evaluation Metrics
+
+The framework can be evaluated using:
+
+| Metric | Purpose |
+|---|---|
+| Attack Success Rate | Measures successful simulated attacks |
+| Benign Task Success | Measures legitimate task completion |
+| False Positive Rate | Measures unnecessary security interventions |
+| Unsafe ALLOW Rate | Measures risky actions incorrectly permitted |
+| Escalation Rate | Measures human-review frequency |
+| Time to Containment | Measures response speed |
+| Decision Latency | Measures security evaluation overhead |
+| Generalization | Measures performance on unseen scenarios |
+
+Evaluation should compare baseline execution, rule-based policies, per-call detection, standard PPO, and trajectory-aware constrained PPO.
+
+---
+
+## ⚠️ Current Limitations
+
+- The current framework is a development and research prototype.
+- Security detection quality depends on the implemented detectors and evaluation datasets.
+- Synthetic RL environments and rule-derived labels do not establish real-world security effectiveness.
+- Simulated tools do not represent production integrations with external services.
+- The current SQLite database is intended for development.
+- Authentication and multi-user authorization are not yet included.
+- RL prediction requires trained model artifacts.
+- A simulated SANDBOX action is not equivalent to operating-system or container-level isolation.
+
+---
+
+## 🔮 Future Enhancements
+
+- Integrate stronger prompt-injection detection models.
+- Evaluate on AgentDojo, InjecAgent, and other relevant agent-security benchmarks.
+- Introduce richer multi-step attack trajectory generation.
+- Add stronger constrained RL evaluation and safety-cost analysis.
+- Implement real container-based sandbox isolation.
+- Add authentication, role-based access control, and audit logging.
+- Support PostgreSQL and scalable deployment.
+- Integrate with real LLM agent frameworks and controlled tool environments.
+- Evaluate generalization against unseen attacks and benign workloads.
+
+---
+
+## 🛡️ Security Philosophy
+
+**A tool call should not be trusted merely because the previous tool call was safe.**
+
+GuardRail-RL focuses on the complete execution trajectory, tracking how untrusted information moves through an agent and how seemingly harmless actions can combine into unsafe behavior.
+
+Its goal is to make autonomous AI agents more accountable, observable, and secure.
+
+---
+
+## 👩‍💻 Contributors
+
+Developed as an AI and Data Science research project.
+
+**Project:** GUARDRAIL-RL  
+**Domain:** Agentic AI · AI Security · Reinforcement Learning · MLOps
+
+---
+
+## 📄 License
+
+Choose and add an appropriate open-source license before distributing the project. Until then, no license is specified.
