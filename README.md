@@ -73,7 +73,7 @@ LLM agents read files, browse the web, send email, query databases and run code.
 
 ## Architecture
 
-![GuardRail-RL system architecture](docs/Guardrail-RL System Architecture Diagram.png)
+![GuardRail-RL system architecture](<docs/Guardrail-RL System Architecture Diagram.png>)
 
 ### End-to-end flow
 
